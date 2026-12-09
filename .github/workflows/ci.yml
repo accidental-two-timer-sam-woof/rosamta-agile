@@ -4,6 +4,7 @@ on:
   push:
     branches: [main]
   pull_request:
+    types: [opened, synchronize, reopened, labeled, unlabeled]
 
 jobs:
   test:
@@ -14,6 +15,8 @@ jobs:
     runs-on: ${{ matrix.os }}
     steps:
       - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
       - uses: actions/setup-python@v5
         with:
           python-version: "3.12"
@@ -38,6 +41,12 @@ jobs:
         run: |
           if [ "$RUNNER_OS" = "Linux" ]; then sudo apt-get update && sudo apt-get install -y zsh fish; fi
           if [ "$RUNNER_OS" = "macOS" ]; then brew install fish; fi
+      # Agent rule: an agent PR may not change the human-written tests (final project, step 3).
+      - name: Agent PRs must not change tests/human
+        if: github.event_name == 'pull_request' && contains(github.event.pull_request.labels.*.name, 'agent-pr')
+        run: |
+          changed=$(git diff --name-only "origin/${{ github.base_ref }}...HEAD" -- tests/human)
+          if [ -n "$changed" ]; then echo "::error::An agent PR changed tests/human:"; echo "$changed"; exit 1; fi
       - name: Run tests
         working-directory: tests
         env:

@@ -14,7 +14,7 @@ from unittest import mock
 from helpers import EXAMPLE, RosamtaCase
 from rosamta.cli import main
 
-SRC = Path(__file__).resolve().parent.parent / "src"
+SRC = Path(__file__).resolve().parent.parent.parent / "src"
 
 
 class InitTest(RosamtaCase):

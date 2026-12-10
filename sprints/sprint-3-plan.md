@@ -8,7 +8,7 @@
 ## Rules for this sprint
 
 1. **Test-first.** For a new story a human writes the failing tests in `tests/human/`, opens a PR with only the tests, and merges it. Then an agent implements the story on its own branch.
-2. **The agent never edits those tests and never merges.** A CI check fails an agent PR that changes any file under `tests/human/`. If it fails, revert and redo.
+2. **The agent never edits those tests and never merges.** A CI check fails an agent PR that changes any file under `tests/human/`, or changes, deletes or renames any file under `tests/` that is already on `main`. If it fails, revert and redo.
 3. **Agent-written tests go in `tests/agent/`**, even if a human edits them. The existing tests move there in one PR (`git mv`, no content change), because an agent drafted them.
 4. **Agent PRs get the label `agent-pr`.** Each rejected one gets a reason label (`rejected:tests-changed`, `rejected:too-big`, `rejected:wrong-behavior`, `rejected:ci`, ...). We count opened, merged and rejected, and the most common reason.
 5. **Every agent PR links its transcript** in `docs/ai-log/transcripts/<pr>.md`. No secrets in prompts.

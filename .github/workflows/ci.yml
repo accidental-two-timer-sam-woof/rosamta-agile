@@ -41,12 +41,14 @@ jobs:
         run: |
           if [ "$RUNNER_OS" = "Linux" ]; then sudo apt-get update && sudo apt-get install -y zsh fish; fi
           if [ "$RUNNER_OS" = "macOS" ]; then brew install fish; fi
-      # Agent rule: an agent PR may not change the human-written tests (final project, step 3).
-      - name: Agent PRs must not change tests/human
+      # Sprint 3 rule 2: an agent PR may add tests, but may not touch tests/human
+      # or change, delete or rename any test that is already on the base branch.
+      - name: Agent PRs must not change existing tests
         if: github.event_name == 'pull_request' && contains(github.event.pull_request.labels.*.name, 'agent-pr')
         run: |
-          changed=$(git diff --name-only "origin/${{ github.base_ref }}...HEAD" -- tests/human)
-          if [ -n "$changed" ]; then echo "::error::An agent PR changed tests/human:"; echo "$changed"; exit 1; fi
+          base="origin/${{ github.base_ref }}...HEAD"
+          changed=$({ git diff --name-only "$base" -- tests/human; git diff --name-only --diff-filter=DMR "$base" -- tests; } | sort -u)
+          if [ -n "$changed" ]; then echo "::error::An agent PR changed existing tests:"; echo "$changed"; exit 1; fi
       - name: Run tests
         working-directory: tests
         env:

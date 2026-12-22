@@ -72,22 +72,28 @@ def build_plan(config: Path, overwrite: list[str] | None = None) -> Plan:
         except (FileNotFoundError, paths.NotAFolderError):
             current = None   # a file in the way of its folder is reported by preflight
         if current is not None:
-            if current == content.encode("utf-8"):
-                change.action = UNCHANGED
-            elif state.is_drifted(target):
-                if output.name in overwrite:
-                    change.reason = "drifted, overwritten on request"
-                else:
-                    change.action, change.reason = SKIP, "edited by hand since the last apply (drift)"
-            elif not state.wrote(target):
-                if output.take_over:
-                    change.take_over, change.reason = True, "existing file is backed up first"
-                else:
-                    change.action, change.reason = SKIP, "file exists and the manifest does not allow taking it over"
+            _decide_existing(change, current, content, target, output, state, overwrite)
         changes.append(change)
 
     changes.extend(_plan_old_outputs(state, planned_paths))
     return Plan(changes, messages, settings)
+
+
+def _decide_existing(change: Change, current: bytes, content: str, target: Path, output: manifest.Output,
+                     state: StateRecord, overwrite: list[str]) -> None:
+    """Decide what to do with an output whose file already exists, and record it in change."""
+    if current == content.encode("utf-8"):
+        change.action = UNCHANGED
+    elif state.is_drifted(target):
+        if output.name in overwrite:
+            change.reason = "drifted, overwritten on request"
+        else:
+            change.action, change.reason = SKIP, "edited by hand since the last apply (drift)"
+    elif not state.wrote(target):
+        if output.take_over:
+            change.take_over, change.reason = True, "existing file is backed up first"
+        else:
+            change.action, change.reason = SKIP, "file exists and the manifest does not allow taking it over"
 
 
 def _plan_old_outputs(state: StateRecord, planned_paths: set[str]) -> list[Change]:

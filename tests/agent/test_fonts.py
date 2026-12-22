@@ -1,4 +1,4 @@
-"""S24 Report missing fonts (#39). Human-written acceptance tests, written before the code.
+"""S24 Report missing fonts (#39). Acceptance tests drafted with an agent (Claude Code) and edited by the PO, written before the code.
 
 Decisions these tests fix:
 - An installed font is a font file in the user's font folder (~/Library/Fonts on macOS, ~/.local/share/fonts on Linux) whose file name contains the family name, ignoring case, spaces, dashes and underscores.

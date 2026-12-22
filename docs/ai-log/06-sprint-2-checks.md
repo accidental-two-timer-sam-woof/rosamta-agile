@@ -6,11 +6,8 @@ Still to add, by the PR author:
 
 | PR | Author |
 | --- | --- |
-| #38 Save the Host ID on the first apply | SamWang |
 | #41 Cover the S10 and S18 criteria | Stanley |
-| #43 Unwritable settings folder | SamWang |
 | #44 Record the PO decisions from the #41 review | Stanley |
-| #47 Target paths in the S16 query test | SamWang |
 | #48 Exit 3 and a JSON error for wrong arguments | Stanley |
 
 ## Jonas: S21 error file (#46)
@@ -82,6 +79,125 @@ Summarized; the conversation was in Chinese.
 
 (Jonas to fill in)
 
+## SamWang: Host ID on the first apply (#38)
+
+Written on 2026-12-23 from the saved session, see `10-code-smells.md`. "Approved by SamWang" means SamWang told Claude Code to commit or open the PR after reading its summary of the change, not a separate approval of each item.
+
+- Date: 2026-11-12
+- Who: SamWang
+- Tool and model: Claude Code (Claude Opus 5.5); review by CodeRabbit
+- Purpose: fix a bug CodeRabbit found on #36: `apply` before `init` did not save the Host ID, so a renamed host could match other profiles
+
+### Prompt
+
+Summarized; the conversation was mostly in Chinese.
+
+1. Open a branch from `main` and apply the pasted script. The script was the one for Stanley's #37, and its PR text says Claude drafted the fix and tests.
+2. Fix what CodeRabbit suggests on #38 (two rounds).
+
+### AI output
+
+- The fix, two tests and the row in `docs/decisions.md` from the script, checked against the code first
+- After the CodeRabbit reviews: `apply` saves the Host ID the plan used, and the manifest check rejects outputs that target `local.toml` or `state.json`. Each new test was checked to fail without its fix
+
+### Accepted and rejected
+
+| Item | Decision | Reason | Approved by |
+| --- | --- | --- | --- |
+| Save the Host ID on the first apply | Accepted | A renamed host could match other profiles and remove outputs | Stanley (PO), in `docs/decisions.md` |
+| CodeRabbit: also save it when `local.toml` exists without a `host_id` | Accepted | The first version only checked whether the file existed | SamWang |
+| CodeRabbit: read the settings once | Accepted | `apply` must save the same Host ID the plan used | SamWang |
+| CodeRabbit: an output that targets `local.toml` overwrites the saved Host ID | Accepted | Confirmed by running it. `state.json` had the same risk, so both are rejected | SamWang |
+| CodeRabbit: lock the settings file between processes | Rejected | `apply` has no lock either. It would need its own story that locks the whole run | SamWang |
+
+### Where the AI was wrong
+
+- The first version missed a `local.toml` without a `host_id`, and read the hostname a second time when saving. CodeRabbit found both.
+- It did not consider an output that targets rosamta's own files. CodeRabbit found it.
+
+### Time saved or lost
+
+Time saved was not measured. The session took about 35 minutes, including two rounds of CodeRabbit fixes.
+
+## SamWang: unwritable settings folder (#43)
+
+Written on 2026-12-23 from the saved session, see `10-code-smells.md`. "Approved by SamWang" means SamWang told Claude Code to commit or open the PR after reading its summary of the change, not a separate approval of each item.
+
+- Date: 2026-11-12
+- Who: SamWang
+- Tool and model: Claude Code (Claude Opus 5.5); review by Codex CLI and CodeRabbit
+- Purpose: fix #42, where `init` crashed with a traceback when the settings folder was not writable
+
+### Prompt
+
+Summarized; the conversation was mostly in Chinese.
+
+1. Solve bug #42.
+2. Review the change with Codex, fix what it finds, run the unit tests and open the PR.
+3. Fix what CodeRabbit suggests (three rounds), and resolve the conflict with `main`.
+
+### AI output
+
+- `local.py` reports settings that cannot be written or read as a rosamta error with exit code 1 and a hint
+- Tests for an unwritable folder, unreadable settings, a FIFO and a folder in place of `local.toml`
+
+### Accepted and rejected
+
+| Item | Decision | Reason | Approved by |
+| --- | --- | --- | --- |
+| Exit code 1, not 3 | Accepted | The problem is the machine, not the config, the same as a failed preflight | SamWang |
+| Fix `apply` too, not only `init` | Accepted | It crashed in the same way when it saved the Host ID | SamWang |
+| CodeRabbit: report settings that cannot be read | Accepted | On Python 3.14 and later, an unsearchable folder was ignored without a word, which could select the wrong profiles | SamWang |
+| CodeRabbit: reject a FIFO, and check the opened file instead of the path | Accepted | A FIFO could hang rosamta (S19) | SamWang |
+| CodeRabbit: raise the docstring coverage | Rejected | The project does not ask for a docstring on every function | SamWang |
+
+### Where the AI was wrong
+
+- The fix for unreadable settings made rosamta hang on a FIFO. The next fix checked the path before opening it, which left a gap between the check and the read. CodeRabbit found both. Codex had reviewed only the first version and found nothing.
+- A commit message said the unsearchable folder is ignored on Python 3.13 and later. It is 3.14 and later. The next commit message corrects it.
+- One check of the FIFO test was done wrong and had to be redone.
+
+### Time saved or lost
+
+Time saved was not measured. The session took about 40 minutes. Part of that went to problems the AI's own fixes caused: the FIFO hang and the gap after it.
+
+## SamWang: target paths in the S16 query test (#47)
+
+Written on 2026-12-23 from the saved session, see `10-code-smells.md`. "Approved by SamWang" means SamWang told Claude Code to commit or open the PR after reading its summary of the change, not a separate approval of each item.
+
+- Date: 2026-11-12
+- Who: SamWang
+- Tool and model: Claude Code (Claude Opus 5.5); review by CodeRabbit
+- Purpose: check S16 (#22) against its criteria: the query must list the outputs with their target paths
+
+### Prompt
+
+Summarized; the conversation was mostly in Chinese.
+
+1. Do my Sprint 2 items, starting with the target path check in the query test.
+2. Review the change, fix it and open the PR.
+3. Fix what CodeRabbit suggests.
+
+### AI output
+
+A stronger test that checks the names, paths and order that `rosamta query shellrc` prints. It was checked against a copy of the code that prints no paths: the new test fails there, and the old one passed.
+
+### Accepted and rejected
+
+| Item | Decision | Reason | Approved by |
+| --- | --- | --- | --- |
+| Check the full output of the query | Accepted | The old test passed even when no paths were printed | SamWang |
+| CodeRabbit: build the expected paths with the native separator | Accepted | The hard-coded `/` would fail on Windows | SamWang |
+| Should the query list only outputs enabled on this machine? | Left to the PO | It changes behaviour. It later became #58 | SamWang |
+
+### Where the AI was wrong
+
+Its own review noticed that the hard-coded `/` would fail on Windows but left it, because CI has no Windows runner. CodeRabbit raised it, and it was a small fix.
+
+### Time saved or lost
+
+Time saved was not measured. The session took about 10 minutes.
+
 ## SamWang: S22 actionable errors (#52)
 
 - Date: 2026-11-12
@@ -115,15 +231,17 @@ Summarized; the conversation was in Chinese.
 | An old output that rosamta cannot read is kept and reported, not removed | Accepted | rosamta cannot tell whether it was edited, so it treats it like an edited file | SamWang |
 | `get` and `render` hints in a separate commit after #48 | Accepted | Avoided a conflict with #48 | SamWang |
 | Jonas's review: the modules folder case, and `Refs #28` instead of `Closes #28` | Accepted | Both were right. The same check found that `init` had the problem too, so it was fixed in the same commit | SamWang |
+| CodeRabbit: a file where a folder should be must not read as a missing file | Accepted | Reading it as missing made a `templates` file fall back to the built-in template. It now gives its own error, which names the file in the way | SamWang |
 
 ### Where the AI was wrong
 
 - The audit missed the modules folder: `Path.glob` skips a folder it cannot list without raising, so a locked folder looked empty. Jonas found it in review. Fixing it showed the same problem in `init`'s `is_file()` check.
 - The first state record check blocked `apply` in a case that worked before. Codex found it.
+- While fixing Jonas's point, the AI first treated a file where a folder should be as a missing file. That brought back a silent fallback to the built-in template for a `templates` file. CodeRabbit found it.
 - The audit script built one template path wrong (`templates/bash` instead of `templates/bash.tmpl`), so that case first looked fine.
 - Twice, a check that a new test fails on `main` ran against the fixed code by mistake, so it proved nothing. Both checks were redone.
 - The PR used `Closes #28` from the template. The Sprint 2 plan says story PRs use `Refs #n`, so that the PO closes the story after the review. Jonas pointed this out.
 
 ### Time saved or lost
 
-(SamWang to fill in)
+Time saved was not measured. The session took about 90 minutes of activity over two days, which includes some other work, such as the review of #48.

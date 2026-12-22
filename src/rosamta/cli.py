@@ -10,10 +10,10 @@ import json
 import sys
 from pathlib import Path
 
-from rosamta import applier, local, manifest, paths, preflight
+from rosamta import applier, local, manifest, paths, preflight, profiles
 from rosamta.errors import EXIT_FAILED, EXIT_OK, EXIT_PARTIAL, ConfigError, RosamtaError, UsageError
 from rosamta.module import get_value, load_modules
-from rosamta.planner import KEEP, REMOVE, SKIP, UNCHANGED, WRITE, build_plan
+from rosamta.planner import KEEP, NO_MATCH, REMOVE, SKIP, UNCHANGED, WRITE, build_plan
 from rosamta.query import query
 from rosamta.templates import find_template
 
@@ -134,6 +134,22 @@ def cmd_init(folder: Path, tags: list[str], out: Reporter) -> int:
     return cmd_apply(folder, out, [])
 
 
+def cmd_status(config: Path, out: Reporter) -> int:
+    settings = local.load()
+    machine = profiles.Machine(paths.current_os(), settings.host_id, settings.tags)
+    selection = profiles.select_outputs(config, machine, [o.name for o in manifest.load_manifest(config)])
+    listed = {name: [output for output, enabled_by in selection.enabled.items() if name in enabled_by]
+              for name in ["default", *selection.matched]}
+    out.data.update(host_id=machine.host_id, tags=machine.tags, profiles=listed, outputs=list(selection.enabled))
+    out.line(f"Host ID: {machine.host_id}")
+    out.line(f"tags: {', '.join(machine.tags) or 'none'}")
+    if not selection.matched:
+        out.line(NO_MATCH)
+    for name, outputs in listed.items():
+        out.line(f"profile {name}: {', '.join(outputs) or 'none'}")
+    return EXIT_OK
+
+
 class _Parser(argparse.ArgumentParser):
     """Turns a wrong command line into a rosamta error, so --json still prints one document (S21)."""
 
@@ -160,6 +176,7 @@ def main(argv: list[str] | None = None) -> int:
         sub.add_argument("--overwrite", action="append", default=[], metavar="OUTPUT",
                          help="replace this output even if it was edited by hand (S14)")
     commands.add_parser("query", help="which outputs use a module, or which modules feed an output").add_argument("name")
+    commands.add_parser("status", help="show this machine's Host ID, tags, matching profiles and enabled outputs")
     init = commands.add_parser("init", help="set up this machine with a config folder, then apply")
     init.add_argument("folder", type=Path)
     init.add_argument("--tag", action="append", default=[], help="add a tag to this machine")
@@ -204,6 +221,8 @@ def main(argv: list[str] | None = None) -> int:
             for line in query(config, args.name):
                 out.line(line)
             return out.finish(EXIT_OK)
+        if args.command == "status":
+            return out.finish(cmd_status(config, out))
         if args.command == "preview":
             return out.finish(cmd_preview(config, out, args.overwrite))
         return out.finish(cmd_apply(config, out, args.overwrite))

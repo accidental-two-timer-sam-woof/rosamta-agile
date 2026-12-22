@@ -10,6 +10,7 @@ from rosamta.state import StateRecord, digest
 from rosamta.templates import find_template
 
 WRITE, UNCHANGED, SKIP, REMOVE, KEEP = "write", "unchanged", "skip", "remove", "keep"
+NO_MATCH = "no profile matched this machine; using the default profile only"
 
 
 @dataclass
@@ -54,7 +55,7 @@ def build_plan(config: Path, overwrite: list[str] | None = None) -> Plan:
 
     messages = []
     if not selection.matched:
-        messages.append("no profile matched this machine; using the default profile only")
+        messages.append(NO_MATCH)
     changes = []
     planned_paths = set()
     for output in outputs:

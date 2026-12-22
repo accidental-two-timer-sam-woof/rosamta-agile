@@ -114,7 +114,7 @@ def cmd_apply(config: Path, out: Reporter, overwrite: list[str]) -> int:
     for change in plan.changes:
         reason = f"  ({change.reason})" if change.reason else ""
         out.line(f"{LABELS[change.action]:<10} {change.output:<14} {paths.display(change.path)}{reason}")
-    return EXIT_PARTIAL if plan.skipped else EXIT_OK
+    return EXIT_PARTIAL if plan.left_unapplied else EXIT_OK
 
 
 def cmd_init(folder: Path, tags: list[str], out: Reporter) -> int:

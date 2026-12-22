@@ -22,6 +22,7 @@ class Change:
     take_over: bool = False      # back up the existing file first (S23)
     requires: list[str] = field(default_factory=list)
     enabled_by: list[str] = field(default_factory=list)
+    font: str | None = None      # font family, if the template uses the font module (S24)
 
     def old_content(self) -> str:
         try:
@@ -64,9 +65,12 @@ def build_plan(config: Path, overwrite: list[str] | None = None) -> Plan:
             messages.append(f"{output.name}: not available on {machine.os}")
             continue
         planned_paths.add(str(target))
-        content = find_template(config, output.template).render(modules)
+        template = find_template(config, output.template)
+        content = template.render(modules)
         change = Change(output.name, target, WRITE, content=content, requires=output.requires,
                         enabled_by=selection.enabled[output.name])
+        if "font" in template.modules_used():
+            change.font = modules["font"].get("family")
         try:
             current = paths.read_bytes(target)
         except (FileNotFoundError, paths.NotAFolderError):

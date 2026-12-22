@@ -37,7 +37,7 @@ class Plan:
     settings: local.LocalSettings
 
     @property
-    def skipped(self) -> bool:
+    def left_unapplied(self) -> bool:
         return any(c.action in (SKIP, KEEP) for c in self.changes)
 
 

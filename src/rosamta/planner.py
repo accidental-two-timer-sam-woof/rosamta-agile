@@ -86,6 +86,13 @@ def build_plan(config: Path, overwrite: list[str] | None = None) -> Plan:
                     change.action, change.reason = SKIP, "file exists and the manifest does not allow taking it over"
         changes.append(change)
 
+    changes.extend(_plan_old_outputs(state, planned_paths))
+    return Plan(changes, messages, settings)
+
+
+def _plan_old_outputs(state: StateRecord, planned_paths: set[str]) -> list[Change]:
+    """Plan the files rosamta wrote earlier that are no longer enabled."""
+    changes = []
     for path_text, written_hash in state.entries.items():
         if path_text in planned_paths:
             continue
@@ -101,4 +108,4 @@ def build_plan(config: Path, overwrite: list[str] | None = None) -> Plan:
             changes.append(Change("(old output)", path, REMOVE, "no longer enabled"))
         else:
             changes.append(Change("(old output)", path, KEEP, "no longer enabled, but edited by hand"))
-    return Plan(changes, messages, settings)
+    return changes

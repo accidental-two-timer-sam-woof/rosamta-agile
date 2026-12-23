@@ -1,18 +1,18 @@
 # Sprint 3 review
 
-- Date: (date of the review)
+- Date: 2026-12-24
 - Product Owner: Stanley
 - Sprint goal: build stories test-first with an agent, measure coverage and mutation score for the core module, and refactor
-- Result: (PO fills in when holding the review)
+- Result: goal met, but later than planned. S24 and S25 were built test-first by an agent and are accepted, two smells were refactored, and the core module was measured. The sprint was planned to end on 2026-12-16, and the last PR (#75) was merged on 2026-12-24.
 
-Draft written from the board, the issues and the PRs. The PO confirms each row.
+Draft written from the board, the issues and the PRs. The PO accepted S24 and S25.
 
 ## Stories
 
 | Story | Tests | Implementation | Result |
 | --- | --- | --- | --- |
-| S24 Report missing fonts (#39) | #57: 7 tests, 3 of them fail before the code exists | #74, by an agent | (PO) |
-| S25 Show this machine's profile and enabled outputs (#59) | #69: 5 tests, all fail before the code exists | #75, by an agent | (PO) |
+| S24 Report missing fonts (#39) | #57: 7 tests, 3 of them fail before the code exists | #74, by an agent | Accepted. The warning names the font and the affected output, and rosamta does not install it |
+| S25 Show this machine's profile and enabled outputs (#59) | #69: 5 tests, all fail before the code exists | #75, by an agent | Accepted. `status` meets its four criteria |
 | S16b Mark outputs this machine does not enable (#58) | Not started | Not started | Not done. The PO moved it out of this sprint |
 | S08 Profiles by tag (#13), check only | In `tests/agent/test_profiles.py` | In the prototype (#33) | Not checked in this sprint |
 | S17 Query which modules feed an output (#23), check only | In `tests/agent/test_sync.py` | In the prototype (#33) | Not checked in this sprint |

@@ -15,7 +15,7 @@
 
 `rosamta` is a cross-platform dotfile manager. Settings shared by many programs (colors, fonts, shell environment) live in modules, and one module generates the config files for every program that uses it.
 
-This repository is the **Agile + AI** team of the CS3025301 Software Engineering midterm project. It builds the same product as [rosamta-waterfall](https://github.com/accidental-two-timer-sam-woof/rosamta-waterfall) and [rosamta-agent](https://github.com/accidental-two-timer-sam-woof/rosamta-agent). The scope ends at requirements analysis and UML.
+This repository is the **Agile + AI** team of the CS3025301 Software Engineering final project. It builds the same product as [rosamta-waterfall](https://github.com/accidental-two-timer-sam-woof/rosamta-waterfall) and [rosamta-agent](https://github.com/accidental-two-timer-sam-woof/rosamta-agent). It continues the midterm (requirements analysis and UML) through design, implementation, testing and refactoring.
 
 ## How we work
 
